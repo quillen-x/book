@@ -1,17 +1,86 @@
-# book
+# Book Downloader (Flutter macOS)
 
-A new Flutter project.
+一个基于 Flutter 的读书资源浏览与下载工具，支持分页浏览、封面展示、单本下载、批量下载、自动解压与已下载标记。
 
-## Getting Started
+## 功能概览
 
-This project is a starting point for a Flutter application.
+- 读取站点分类并分页展示书籍列表
+- 网格展示封面与书名，支持“已下载”状态标记
+- 查看书籍详情与下载链接
+- 单本下载（带状态提示）
+- 批量下载当前页（默认每页约 20 本）
+  - 逐本下载
+  - 单本失败自动重试
+  - 重试后仍失败自动跳过并继续
+  - 实时显示进度（完成/成功/失败/跳过）
+- 下载后自动处理 zip：
+  - 自动解压提取 `epub/mobi/azw3/pdf`
+  - 解压成功后删除原 `.zip`
 
-A few resources to get you started if this is your first Flutter project:
+## 运行环境
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Flutter（建议稳定版）
+- macOS（项目当前主要用于桌面端运行）
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# book
+## 快速启动
+
+```bash
+flutter pub get
+flutter run -d macos
+```
+
+## 下载目录
+
+下载文件会按“当前分类”分目录保存，优先写入：
+
+- `~/Downloads/spat_books/<分类目录>`
+
+若不可写，会回退到应用文档目录或系统临时目录。
+
+## 使用说明
+
+### 单本下载
+
+1. 点击书籍进入详情弹窗
+2. 点击下载链接右侧“下载”
+3. 弹窗会显示实时状态（解析链接/下载中）
+
+若目标文件已存在，会提示“已存在”并跳过重复下载。
+
+### 批量下载当前页
+
+点击底部“下载当前页”按钮后：
+
+- 系统会按列表顺序逐本下载
+- 已下载的书籍会直接跳过
+- 每本失败会自动重试 1 次
+- 仍失败则记录失败并继续下一本
+
+## 日志与排查
+
+控制台会输出 `BookScraperTrace` 前缀日志，包含：
+
+- 当前请求 URL
+- 跳转链路与重试信息
+- 最终文件地址
+- 下载源地址与本地保存地址
+
+用于排查“卡住”“限流”“链接失效”等问题。
+
+## 常见问题
+
+### 1) 第二本下载容易失败
+
+常见于网盘侧单任务限流。程序已内置限流页识别与退避重试，但仍可能受站点策略影响。
+
+### 2) 为什么有时下载到 zip
+
+部分资源站/网盘只提供压缩包。程序会自动尝试解压并提取书籍文件。
+
+### 3) macOS 控制台出现 `IMKCFRunLoopWakeUpReliable`
+
+这通常是输入法相关系统日志噪音，若应用功能正常可忽略。
+
+## 免责声明
+
+本项目仅用于技术学习与个人研究。请遵守目标站点使用条款与版权法律法规。
